@@ -1,0 +1,14 @@
+[
+  {
+    "image_name": "cat_001",
+    "prompt": "cute cat sitting on wooden table"
+  },
+  {
+    "image_name": "dog_001",
+    "prompt": "golden retriever running in a park"
+  },
+  {
+    "image_name": "city_001",
+    "prompt": "cyberpunk city at night, neon lights"
+  }
+]
