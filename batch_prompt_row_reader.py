@@ -16,6 +16,7 @@ except ImportError:
 
 IMAGE_NAME_KEYS = ("image_name", "name", "filename")
 PROMPT_KEYS = ("prompt", "positive", "text")
+JSON_ROW_LIST_KEYS = ("prompts", "prompts_set", "prompt_set", "rows", "data", "items")
 STATE_SUFFIX = ".state.json"
 LOCK_SUFFIX = ".state.lock"
 MAX_FILENAME_LENGTH = 120
@@ -120,6 +121,37 @@ def _normalize_row(row, row_index):
     }
 
 
+def _looks_like_prompt_row(row):
+    if not isinstance(row, dict):
+        return False
+    return _first_present_value(row, PROMPT_KEYS) is not None
+
+
+def _extract_json_rows(data):
+    if isinstance(data, list):
+        return data
+
+    if not isinstance(data, dict):
+        raise ValueError("JSON prompt file must contain an object or an array.")
+
+    if _looks_like_prompt_row(data):
+        return [data]
+
+    for key in JSON_ROW_LIST_KEYS:
+        value = data.get(key)
+        if isinstance(value, list):
+            return value
+
+    for key, value in data.items():
+        if isinstance(value, list) and any(_looks_like_prompt_row(item) for item in value):
+            return value
+
+    raise ValueError(
+        "JSON prompt file must be an array, a single prompt object, or an object "
+        f"with a prompt row array such as: {', '.join(JSON_ROW_LIST_KEYS)}."
+    )
+
+
 def read_csv_rows(path):
     with open(path, "r", encoding="utf-8-sig", newline="") as handle:
         reader = csv.DictReader(handle)
@@ -138,16 +170,7 @@ def read_json_rows(path):
     with open(path, "r", encoding="utf-8-sig") as handle:
         data = json.load(handle)
 
-    if isinstance(data, list):
-        raw_rows = data
-    elif isinstance(data, dict) and isinstance(data.get("prompts"), list):
-        raw_rows = data["prompts"]
-    else:
-        raise ValueError(
-            "JSON prompt file must be an array of rows or an object with a "
-            "'prompts' array."
-        )
-
+    raw_rows = _extract_json_rows(data)
     rows = [_normalize_row(row, index) for index, row in enumerate(raw_rows)]
     if not rows:
         raise ValueError(f"JSON file contains no prompt rows: {path}")

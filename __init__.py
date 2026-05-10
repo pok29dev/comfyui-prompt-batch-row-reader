@@ -10,7 +10,7 @@ from .batch_prompt_row_reader import (
 )
 
 
-__version__ = "0.1.2"
+__version__ = "0.3.0"
 WEB_DIRECTORY = "./web"
 
 

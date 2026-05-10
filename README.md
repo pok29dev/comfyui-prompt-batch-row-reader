@@ -1,6 +1,6 @@
 # ComfyUI Prompt Batch Row Reader
 
-Version: `0.1.2`
+Version: `0.3.0`
 
 A small ComfyUI custom node pack that reads a CSV or JSON prompt batch file and outputs one row per queue execution.
 
@@ -85,6 +85,23 @@ JSON object:
   ]
 }
 ```
+
+Other JSON object wrappers are also supported when they contain prompt rows with `image_name` and `prompt`, including:
+
+```json
+{
+  "project_name": "Warm Minimal Boudoir",
+  "total_prompts": 10,
+  "prompts_set": [
+    {
+      "image_name": "Brown Silk Recline",
+      "prompt": "example prompt text"
+    }
+  ]
+}
+```
+
+Supported top-level row array keys include `prompts`, `prompts_set`, `prompt_set`, `rows`, `data`, and `items`. A single JSON object with `image_name` and `prompt` is also accepted.
 
 ## Queue Prompt Batch Count
 
